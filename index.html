@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Input Hasil Uji PMS — FR.04-TRS.16</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div>
+        <h1>Input Hasil Uji PMS</h1>
+        <p class="sub">FR.04-TRS.16 · Pemeliharaan Offline Disconnecting Switch</p>
+      </div>
+      <span class="badge-local" id="cloud-badge" title="Status penyimpanan">Data lokal</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== DAFTAR FORMULIR ===== -->
+    <section id="view-list">
+      <div class="card" id="auth" hidden>
+        <h2>Masuk untuk sinkronisasi cloud</h2>
+        <div class="auth-grid">
+          <input type="email" id="auth-email" placeholder="Email" autocomplete="username">
+          <input type="password" id="auth-pass" placeholder="Password (min. 6 karakter)" autocomplete="current-password">
+          <button class="btn primary" id="btn-login">Masuk</button>
+          <button class="btn" id="btn-signup">Daftar</button>
+        </div>
+        <p class="hint-sm" id="auth-msg">Tanpa login, data tetap tersimpan lokal di perangkat ini.</p>
+      </div>
+      <div class="cloudbar" id="cloudbar" hidden>
+        <span id="cloud-user"></span>
+        <span class="grow"></span>
+        <button class="btn small" id="btn-sync">Sinkronkan</button>
+        <button class="btn small" id="btn-logout">Keluar</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btn-new">+ Formulir Baru</button>
+        <button class="btn" id="btn-import">Impor Cadangan</button>
+        <button class="btn" id="btn-backup">Unduh Cadangan</button>
+        <input type="file" id="file-import" accept=".json,application/json" hidden>
+      </div>
+      <div id="list"></div>
+      <p class="hint" id="list-empty" hidden>Belum ada formulir. Klik <b>+ Formulir Baru</b> untuk mulai.</p>
+    </section>
+
+    <!-- ===== EDITOR FORMULIR ===== -->
+    <section id="view-edit" hidden>
+      <div class="edit-head">
+        <button class="btn" id="btn-back">← Daftar</button>
+        <div class="progress-wrap">
+          <div class="progress"><div id="progress-bar"></div></div>
+          <span id="progress-text"></span>
+        </div>
+        <label class="switch" title="Tampilkan hanya kolom Kondisi Akhir">
+          <input type="checkbox" id="quick-mode"> Mode input cepat
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>1. Data Peralatan</h2>
+        <div class="grid-header" id="header-fields"></div>
+        <div class="serial">
+          <span class="lbl">No. Seri (R / S / T)</span>
+          <div class="rst">
+            <input data-p="header.serR" placeholder="Fasa R">
+            <input data-p="header.serS" placeholder="Fasa S">
+            <input data-p="header.serT" placeholder="Fasa T">
+          </div>
+        </div>
+      </div>
+
+      <div id="groups"></div>
+
+      <div class="card">
+        <h2>3. Catatan &amp; Pengesahan</h2>
+        <label class="field">
+          <span class="lbl">Catatan (wajib diisi jika ada kendala pengujian)</span>
+          <textarea data-p="catatan" rows="3"></textarea>
+        </label>
+        <div class="grid-sign">
+          <label class="field"><span class="lbl">Manager ULTG</span><input data-p="ttd.manager"></label>
+          <label class="field"><span class="lbl">Pengawas Pekerjaan</span><input data-p="ttd.pengawas"></label>
+          <label class="field"><span class="lbl">Pelaksana Pekerjaan</span><input data-p="ttd.pelaksana"></label>
+        </div>
+        <button class="btn small" id="btn-save-default">Simpan nama &amp; ULTG/Lokasi sebagai default</button>
+      </div>
+      <div class="spacer"></div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar" hidden>
+    <span id="save-status">Tersimpan otomatis</span>
+    <button class="btn primary" id="btn-export">Unduh Excel (.xlsx)</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/template-data.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/export.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
