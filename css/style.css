@@ -108,3 +108,7 @@ body.quick .extra { grid-template-columns: 1fr; }
 .badge-local.on { background: #1a8a4a; }
 .badge-local.err { background: #c62828; }
 @media (max-width: 640px) { .auth-grid { grid-template-columns: 1fr 1fr; } .auth-grid input { grid-column: 1 / -1; } }
+
+.cloud-err { background: #fdecea; border-bottom: 1px solid #f5c6c2; color: #8e1b14; font-size: 13px; padding: 8px 14px; line-height: 1.45; word-break: break-word; }
+.cloud-err b { display: block; }
+.cloud-err code { background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 4px; font-size: 12px; }

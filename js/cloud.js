@@ -75,7 +75,30 @@
       });
   }
 
+  // Terjemahkan error Supabase menjadi pesan + saran perbaikan (Bahasa Indonesia)
+  function explain(e) {
+    var raw = (e && (e.message || e.error_description)) || String(e || 'Error tidak diketahui');
+    var code = (e && e.code) || '';
+    var low = raw.toLowerCase();
+    var hint;
+    if (code === 'PGRST205' || low.indexOf('could not find the table') >= 0 || low.indexOf('schema cache') >= 0 || code === '42P01') {
+      hint = 'Tabel pms_records belum ada. Jalankan supabase/schema-public.sql di Supabase > SQL Editor, lalu muat ulang web.';
+    } else if (code === '42501' || low.indexOf('row-level security') >= 0 || low.indexOf('permission denied') >= 0) {
+      hint = 'Akses ditolak oleh RLS. Jalankan supabase/schema-public.sql (mode publik) agar policy pms_public_all dibuat.';
+    } else if (code === '23502' || low.indexOf('violates not-null') >= 0) {
+      hint = 'Kolom owner masih wajib diisi. Jalankan supabase/schema-public.sql, bagian yang melonggarkan kolom owner.';
+    } else if (low.indexOf('invalid api key') >= 0 || low.indexOf('jwt') >= 0 || code === 'PGRST301' || low.indexOf('apikey') >= 0) {
+      hint = 'API key tidak diterima. Cocokkan SUPABASE_URL dan SUPABASE_ANON_KEY di js/config.js dengan Project Settings > API. Jika memakai key sb_publishable, coba anon key lama (eyJ...).';
+    } else if (low.indexOf('failed to fetch') >= 0 || low.indexOf('networkerror') >= 0 || low.indexOf('load failed') >= 0) {
+      hint = 'Tidak bisa menjangkau Supabase. Periksa koneksi internet, kebenaran SUPABASE_URL, dan apakah project sedang Paused (Restore project di dashboard).';
+    } else {
+      hint = 'Buka Console browser (F12) untuk detail, lalu cocokkan dengan pengaturan project Supabase.';
+    }
+    return { message: raw, code: code, hint: hint };
+  }
+
   root.PMS_CLOUD = {
+    explain: explain,
     enabled: enabled, active: active, publicMode: function () { return !!cfg.PUBLIC_MODE; }, init: init, signIn: signIn, signUp: signUp, signOut: signOut,
     push: push, pushMany: pushMany, remove: remove, pullAll: pullAll,
     user: function () { return user; }

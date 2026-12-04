@@ -46,7 +46,7 @@
       C.push(current).then(function () {
         $('save-status').textContent = 'Tersimpan & tersinkron · ' + t; setBadge('on');
       }).catch(function (e) {
-        console.error(e); $('save-status').textContent = 'Tersimpan di perangkat, cloud gagal: ' + (e.message || e); setBadge('err');
+        console.error(e); $('save-status').textContent = 'Tersimpan di perangkat, cloud gagal: ' + (e.message || e); setBadge('err', e);
       });
     }
   }
@@ -107,7 +107,7 @@
       if (confirm('Hapus formulir ini? Tindakan tidak bisa dibatalkan.')) {
         records = records.filter(function (r) { return r.id !== id; });
         persist(); renderList();
-        if (cloudOn()) C.remove(id).catch(function (e) { toast('Hapus di cloud gagal: ' + (e.message || e)); });
+        if (cloudOn()) C.remove(id).catch(function (e) { setBadge('err', e); toast('Hapus di cloud gagal: ' + (e.message || e)); });
       }
     }
   });
@@ -302,7 +302,7 @@
           n++;
         });
         persist(); renderList(); toast(n + ' formulir diimpor');
-        if (cloudOn()) C.pushMany(records).catch(function (e) { toast('Sinkron cloud gagal: ' + (e.message || e)); });
+        if (cloudOn()) C.pushMany(records).catch(function (e) { setBadge('err', e); toast('Sinkron cloud gagal: ' + (e.message || e)); });
       } catch (err) { alert('Gagal impor: ' + err.message); }
       e.target.value = '';
     };
@@ -310,7 +310,17 @@
   });
 
   /* ---------- Cloud (Supabase) ---------- */
-  function setBadge(state) {
+  function showCloudError(e) {
+    var box = $('cloud-err'); if (!box) return;
+    if (!e) { box.hidden = true; box.textContent = ''; return; }
+    var x = (C && C.explain) ? C.explain(e) : { message: (e && e.message) || String(e), code: '', hint: '' };
+    box.innerHTML = '<b>Cloud error: ' + esc(x.message) + (x.code ? ' <code>' + esc(x.code) + '</code>' : '') + '</b>' + esc(x.hint);
+    box.hidden = false;
+    $('cloud-badge').title = x.message;
+  }
+  function setBadge(state, err) {
+    if (state === 'on' || state === '') showCloudError(null);
+    if (state === 'err') showCloudError(err);
     var b = $('cloud-badge');
     b.className = 'badge-local' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
     b.textContent = state === 'on' ? 'Cloud aktif' : state === 'err' ? 'Cloud error' : 'Data lokal';
@@ -350,7 +360,7 @@
         setBadge('on'); if (!silent) toast('Sinkron selesai (' + rows.length + ' dari cloud, ' + toPush.length + ' dikirim)');
       });
     }).catch(function (e) {
-      console.error(e); setBadge('err'); toast('Sinkron gagal: ' + (e.message || e));
+      console.error(e); setBadge('err', e); toast('Sinkron gagal: ' + (e.message || e));
     });
   }
 
@@ -372,6 +382,6 @@
   showList();
   if (C && C.enabled()) {
     C.init().then(function () { renderAuth(); return syncAll(true); })
-     .catch(function (e) { console.error(e); setBadge('err'); });
+     .catch(function (e) { console.error(e); setBadge('err', e); });
   }
 })();
